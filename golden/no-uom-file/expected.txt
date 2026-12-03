@@ -1,0 +1,6 @@
+MAT006 ERROR PO PO-DEMO-3001 DEMO-SKU-B: no UoM factor for 856 CS, 944 CS; rows excluded from quantity rules
+
+Rule    Name                          Count
+MAT006  Unknown UoM factor            1
+
+1 ERROR, 0 WARN, 0 INFO

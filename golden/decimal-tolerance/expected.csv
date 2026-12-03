@@ -1,0 +1,2 @@
+rule,severity,po,item,lot,ordered,shipped,received,message
+MAT004,WARN,PO-DEMO-5001,DEMO-SKU-K1,,0.5,0.3,0.3,"short shipment: shipped 0.3 vs ordered 0.5, due 2026-12-05"

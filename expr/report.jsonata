@@ -1,0 +1,36 @@
+/*
+  JSON report. Input: {findings, params}.
+  Sorts the findings by PO, item, lot, rule (stable), counts them, and writes
+  quantities as text ("" and null rules follow the original JSON layout).
+*/
+(
+  $after := function($a, $b) {
+    $a.po != $b.po ? $a.po > $b.po :
+    $a.item != $b.item ? $a.item > $b.item :
+    $a.lot != $b.lot ? $a.lot > $b.lot :
+    $a.rule > $b.rule
+  };
+  $fs := [$sort(findings, $after)];
+  $qty := function($v) { $v = null ? null : $string($v) };
+  $sev := function($s) { $count($fs[severity = $s]) };
+  {
+    "summary": {
+      "errors": $sev("ERROR"),
+      "warnings": $sev("WARN"),
+      "info": $sev("INFO"),
+      "by_rule": $merge([{}, $sort($distinct($fs.rule)).($r := $; { $r: $count($fs[rule = $r]) })]),
+      "parameters": {
+        "today": params.today,
+        "tol_pct": params.tolPctText,
+        "tol_abs": params.tolAbsText,
+        "transit_days": params.transitDays,
+        "po_file": params.poFile
+      }
+    },
+    "findings": [$fs.{
+      "rule": rule, "severity": severity, "po": po = "" ? null : po, "item": item, "lot": lot,
+      "ordered": $qty(ordered), "shipped": $qty(shipped), "received": $qty(received),
+      "message": message = "" ? null : message
+    }]
+  }
+)

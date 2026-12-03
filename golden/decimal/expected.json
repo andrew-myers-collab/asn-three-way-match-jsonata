@@ -1,0 +1,42 @@
+{
+  "summary": {
+    "errors": 1,
+    "warnings": 1,
+    "info": 0,
+    "by_rule": {
+      "MAT004": 1,
+      "MAT005": 1
+    },
+    "parameters": {
+      "today": "2026-12-10",
+      "tol_pct": "0",
+      "tol_abs": "0",
+      "transit_days": 5,
+      "po_file": "po_dec.csv"
+    }
+  },
+  "findings": [
+    {
+      "rule": "MAT004",
+      "severity": "WARN",
+      "po": "PO-DEMO-5001",
+      "item": "DEMO-SKU-K1",
+      "lot": "",
+      "ordered": "0.5",
+      "shipped": "0.3",
+      "received": "0.3",
+      "message": "short shipment: shipped 0.3 vs ordered 0.5, due 2026-12-05"
+    },
+    {
+      "rule": "MAT005",
+      "severity": "ERROR",
+      "po": "PO-DEMO-5001",
+      "item": "DEMO-SKU-K3",
+      "lot": "",
+      "ordered": "1.5",
+      "shipped": "1.5",
+      "received": "1.25",
+      "message": "received short: received 1.25 vs shipped 1.5"
+    }
+  ]
+}

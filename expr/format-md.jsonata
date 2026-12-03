@@ -1,0 +1,21 @@
+/* report.md. Input: {report, names}. */
+(
+  $s := report.summary;
+  $p := $s.parameters;
+  $cols := ["rule", "severity", "po", "item", "lot", "ordered", "shipped", "received", "message"];
+  $cell := function($v) { $replace($v = null ? "" : $string($v), "|", "\\|") };
+  $summary := $string($s.errors) & " ERROR, " & $string($s.warnings) & " WARN, "
+    & $string($s.info) & " INFO";
+  $rules := $keys($s.by_rule);
+  $body := $count($rules) > 0
+    ? $append($append($append(
+        ["| Rule | Name | Count |", "| --- | --- | ---: |"],
+        $rules.("| " & $ & " | " & $lookup($$.names, $) & " | " & $string($lookup($s.by_rule, $)) & " |")),
+        ["", "| Rule | Severity | PO | Item | Lot | Ordered | Shipped | Received | Message |",
+         "| --- | --- | --- | --- | --- | ---: | ---: | ---: | --- |"]),
+        report.findings.($f := $; "| " & $join($cols.$cell($lookup($f, $)), " | ") & " |"))
+    : ["No findings."];
+  $join($append($append($append(["# ASN three-way match report", ""],
+    $append($keys($p).("- " & $ & ": " & $string($lookup($p, $))), [""])),
+    ["**" & $summary & "**", ""]), $body), "\n") & "\n"
+)

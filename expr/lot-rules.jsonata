@@ -1,0 +1,39 @@
+/*
+  Lot rules MAT007 to MAT009. Only non-blank lots are compared.
+  Input: {keys, params}. Output: an array of findings.
+*/
+(
+  $p := params;
+
+  /* True when the difference is outside the tolerance. */
+  $differs := function($a, $b) {(
+    $d := $round($abs($a - $b), 10);
+    $not($d <= $p.tolAbs or $d <= $round($p.tolPct * $max([$a, $b]), 10))
+  )};
+
+  $nz := function($v) { $exists($v) ? $v : null };
+
+  [keys.(
+    $k := $;
+    $sl := s.lots; $rl := r.lots;
+    $f := function($rule, $lot, $msg, $qs, $qr) {{
+      "rule": $rule, "severity": "ERROR", "po": $k.po, "item": $k.item, "lot": $lot,
+      "ordered": null, "shipped": $nz($qs), "received": $nz($qr), "message": $msg
+    }};
+    $append($append(
+      [$sort($rl[$not($ in $sl)]).$f("MAT007", $, "lot received but not on any 856 line",
+        null, $lookup($k.r.lotSums, $))],
+      r.seen
+        ? [$sort($sl[$not($ in $rl)]).$f("MAT008", $, "lot shipped but not received",
+            $lookup($k.s.lotSums, $), null)]
+        : []),
+      s.ok and r.ok
+        ? [$sort($sl[$ in $rl]).(
+            $ls := $lookup($k.s.lotSums, $); $lr := $lookup($k.r.lotSums, $);
+            $differs($ls, $lr)
+              ? $f("MAT009", $, "lot quantity differs: shipped " & $string($ls)
+                  & " vs received " & $string($lr), $ls, $lr)
+          )]
+        : [])
+  )]
+)

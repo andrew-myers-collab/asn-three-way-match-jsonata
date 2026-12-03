@@ -1,0 +1,63 @@
+/*
+  Item rules MAT001 to MAT006 and MAT012, one pass per (po, item) key.
+  Input: {keys, orders, rcv, params}. Output: an array of findings.
+  Quantities are null when they do not apply.
+*/
+(
+  $p := params;
+  $rcvPos := [rcv.po];
+  $orderPos := [orders.po];
+
+  /* True when the difference is outside the tolerance. */
+  $differs := function($a, $b) {(
+    $d := $round($abs($a - $b), 10);
+    $not($d <= $p.tolAbs or $d <= $round($p.tolPct * $max([$a, $b]), 10))
+  )};
+
+  $nz := function($v) { $exists($v) ? $v : null };
+
+  [keys.(
+    $k := $;
+    $o := o.qty; $s := s.qty; $r := r.qty;
+    $f := function($rule, $sev, $msg, $qo, $qs, $qr) {{
+      "rule": $rule, "severity": $sev, "po": $k.po, "item": $k.item, "lot": "",
+      "ordered": $nz($qo), "shipped": $nz($qs), "received": $nz($qr), "message": $msg
+    }};
+    $bad := $sort($distinct($append($append(o.bad, s.bad), r.bad)));
+    $m001 := s.seen and $not(o.seen);
+    $m002 := r.seen and $not(s.seen);
+    [
+      $count($bad) > 0
+        ? $f("MAT006", "ERROR",
+             "no UoM factor for " & $join($bad, ", ") & "; rows excluded from quantity rules",
+             $o, $s, $r),
+      $m001
+        ? $f("MAT001", "ERROR",
+             "shipped but not ordered (" & (po in $orderPos ? "item not on PO" : "PO not in PO file") & ")",
+             null, $s, $r),
+      $m002
+        ? $f("MAT002", "ERROR", "received but not shipped on any 856 for this PO", $o, null, $r),
+      s.seen and $not(r.seen) and po in $rcvPos
+        ? $f("MAT003", "ERROR", "shipped but not received (the PO has a 944 without this item)",
+             $o, $s, null),
+      $not($m001) and s.ok and o.ok
+        ? ($differs($s, $o)
+            ? ($s > $o
+                ? $f("MAT004", "ERROR",
+                     "over-shipped: shipped " & $string($s) & " vs ordered " & $string($o), $o, $s, $r)
+                : ($exists(due) and due < $p.today
+                    ? $f("MAT004", "WARN",
+                         "short shipment: shipped " & $string($s) & " vs ordered " & $string($o)
+                           & ", due " & due, $o, $s, $r)))),
+      $not($m002) and s.ok and r.ok
+        ? ($differs($r, $s)
+            ? $f("MAT005", "ERROR",
+                 "received " & ($r < $s ? "short" : "over") & ": received " & $string($r)
+                   & " vs shipped " & $string($s), $o, $s, $r)),
+      r.ok and o.ok
+        ? ($r > $o and $differs($r, $o)
+            ? $f("MAT012", "ERROR",
+                 "over-received: received " & $string($r) & " vs ordered " & $string($o), $o, $s, $r))
+    ]
+  )]
+)

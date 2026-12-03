@@ -1,0 +1,8 @@
+MAT004 WARN PO PO-DEMO-5001 DEMO-SKU-K1: short shipment: shipped 0.3 vs ordered 0.5, due 2026-12-05
+MAT005 ERROR PO PO-DEMO-5001 DEMO-SKU-K3: received short: received 1.25 vs shipped 1.5
+
+Rule    Name                          Count
+MAT004  Shipped vs ordered            1
+MAT005  Received vs shipped           1
+
+1 ERROR, 1 WARN, 0 INFO

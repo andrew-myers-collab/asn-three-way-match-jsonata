@@ -1,0 +1,11 @@
+/* findings.csv. Input: {report}. Quantities in base units, blank when they do not apply. */
+(
+  $cols := ["rule", "severity", "po", "item", "lot", "ordered", "shipped", "received", "message"];
+  /* Quote a field that holds a comma, a quote or a line break. */
+  $cell := function($v) {(
+    $x := $v = null ? "" : $v;
+    $contains($x, /[",\r\n]/) ? '"' & $replace($x, '"', '""') & '"' : $x
+  )};
+  $join($append([$join($cols, ",")],
+    report.findings.($f := $; $join($cols.$cell($lookup($f, $)), ","))), "\n") & "\n"
+)

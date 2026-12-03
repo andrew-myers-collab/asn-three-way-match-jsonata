@@ -1,0 +1,218 @@
+{
+  "summary": {
+    "errors": 14,
+    "warnings": 1,
+    "info": 2,
+    "by_rule": {
+      "MAT001": 1,
+      "MAT002": 2,
+      "MAT003": 1,
+      "MAT004": 1,
+      "MAT005": 2,
+      "MAT006": 1,
+      "MAT007": 1,
+      "MAT008": 1,
+      "MAT009": 2,
+      "MAT010": 2,
+      "MAT011": 1,
+      "MAT012": 1,
+      "MAT013": 1
+    },
+    "parameters": {
+      "today": "2026-12-03",
+      "tol_pct": "0",
+      "tol_abs": "0",
+      "transit_days": 5,
+      "po_file": "po.csv"
+    }
+  },
+  "findings": [
+    {
+      "rule": "MAT005",
+      "severity": "ERROR",
+      "po": "PO-DEMO-3002",
+      "item": "DEMO-SKU-C1",
+      "lot": "",
+      "ordered": "100",
+      "shipped": "100",
+      "received": "90",
+      "message": "received short: received 90 vs shipped 100"
+    },
+    {
+      "rule": "MAT005",
+      "severity": "ERROR",
+      "po": "PO-DEMO-3002",
+      "item": "DEMO-SKU-C2",
+      "lot": "",
+      "ordered": "100",
+      "shipped": "50",
+      "received": "60",
+      "message": "received over: received 60 vs shipped 50"
+    },
+    {
+      "rule": "MAT003",
+      "severity": "ERROR",
+      "po": "PO-DEMO-3002",
+      "item": "DEMO-SKU-C3",
+      "lot": "",
+      "ordered": "20",
+      "shipped": "20",
+      "received": null,
+      "message": "shipped but not received (the PO has a 944 without this item)"
+    },
+    {
+      "rule": "MAT002",
+      "severity": "ERROR",
+      "po": "PO-DEMO-3002",
+      "item": "DEMO-SKU-C4",
+      "lot": "",
+      "ordered": "10",
+      "shipped": null,
+      "received": "10",
+      "message": "received but not shipped on any 856 for this PO"
+    },
+    {
+      "rule": "MAT001",
+      "severity": "ERROR",
+      "po": "PO-DEMO-3002",
+      "item": "DEMO-SKU-C5",
+      "lot": "",
+      "ordered": null,
+      "shipped": "5",
+      "received": "5",
+      "message": "shipped but not ordered (item not on PO)"
+    },
+    {
+      "rule": "MAT004",
+      "severity": "ERROR",
+      "po": "PO-DEMO-3003",
+      "item": "DEMO-SKU-D1",
+      "lot": "",
+      "ordered": "20",
+      "shipped": "30",
+      "received": "30",
+      "message": "over-shipped: shipped 30 vs ordered 20"
+    },
+    {
+      "rule": "MAT012",
+      "severity": "ERROR",
+      "po": "PO-DEMO-3003",
+      "item": "DEMO-SKU-D1",
+      "lot": "",
+      "ordered": "20",
+      "shipped": "30",
+      "received": "30",
+      "message": "over-received: received 30 vs ordered 20"
+    },
+    {
+      "rule": "MAT007",
+      "severity": "ERROR",
+      "po": "PO-DEMO-3004",
+      "item": "DEMO-SKU-E1",
+      "lot": "LOT-E1B",
+      "ordered": null,
+      "shipped": null,
+      "received": "4",
+      "message": "lot received but not on any 856 line"
+    },
+    {
+      "rule": "MAT008",
+      "severity": "ERROR",
+      "po": "PO-DEMO-3004",
+      "item": "DEMO-SKU-E2",
+      "lot": "LOT-E2B",
+      "ordered": null,
+      "shipped": "4",
+      "received": null,
+      "message": "lot shipped but not received"
+    },
+    {
+      "rule": "MAT009",
+      "severity": "ERROR",
+      "po": "PO-DEMO-3004",
+      "item": "DEMO-SKU-E3",
+      "lot": "LOT-E3A",
+      "ordered": null,
+      "shipped": "6",
+      "received": "4",
+      "message": "lot quantity differs: shipped 6 vs received 4"
+    },
+    {
+      "rule": "MAT009",
+      "severity": "ERROR",
+      "po": "PO-DEMO-3004",
+      "item": "DEMO-SKU-E3",
+      "lot": "LOT-E3B",
+      "ordered": null,
+      "shipped": "4",
+      "received": "6",
+      "message": "lot quantity differs: shipped 4 vs received 6"
+    },
+    {
+      "rule": "MAT006",
+      "severity": "ERROR",
+      "po": "PO-DEMO-3005",
+      "item": "DEMO-SKU-F1",
+      "lot": "",
+      "ordered": "12",
+      "shipped": null,
+      "received": null,
+      "message": "no UoM factor for 856 DZ, 944 DZ; rows excluded from quantity rules"
+    },
+    {
+      "rule": "MAT010",
+      "severity": "INFO",
+      "po": "PO-DEMO-3006",
+      "item": "",
+      "lot": "",
+      "ordered": null,
+      "shipped": null,
+      "received": null,
+      "message": "in transit: shipped 2026-12-01, no 944 yet"
+    },
+    {
+      "rule": "MAT010",
+      "severity": "INFO",
+      "po": "PO-DEMO-3007",
+      "item": "",
+      "lot": "",
+      "ordered": null,
+      "shipped": null,
+      "received": null,
+      "message": "in transit: shipped 2026-12-08, no 944 yet"
+    },
+    {
+      "rule": "MAT011",
+      "severity": "ERROR",
+      "po": "PO-DEMO-3099",
+      "item": "",
+      "lot": "",
+      "ordered": null,
+      "shipped": null,
+      "received": null,
+      "message": "receipt id RCV-DEMO-4099 appears in 2 944 documents: rcv_009.edi, rcv_010.edi"
+    },
+    {
+      "rule": "MAT013",
+      "severity": "WARN",
+      "po": "PO-DEMO-3099",
+      "item": "",
+      "lot": "",
+      "ordered": null,
+      "shipped": null,
+      "received": null,
+      "message": "944 received for a PO with no 856"
+    },
+    {
+      "rule": "MAT002",
+      "severity": "ERROR",
+      "po": "PO-DEMO-3099",
+      "item": "DEMO-SKU-P1",
+      "lot": "",
+      "ordered": null,
+      "shipped": null,
+      "received": "5",
+      "message": "received but not shipped on any 856 for this PO"
+    }
+  ]
+}

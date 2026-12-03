@@ -1,0 +1,16 @@
+/* Rule ID to short name. Used by the text and Markdown formats. */
+{
+  "MAT001": "Shipped, not ordered",
+  "MAT002": "Received, not shipped",
+  "MAT003": "Shipped, not received",
+  "MAT004": "Shipped vs ordered",
+  "MAT005": "Received vs shipped",
+  "MAT006": "Unknown UoM factor",
+  "MAT007": "Lot received, not shipped",
+  "MAT008": "Lot shipped, not received",
+  "MAT009": "Lot quantity differs",
+  "MAT010": "No receipt for ship notice",
+  "MAT011": "Duplicate document id",
+  "MAT012": "Over-received vs PO",
+  "MAT013": "Receipt without ship notice"
+}

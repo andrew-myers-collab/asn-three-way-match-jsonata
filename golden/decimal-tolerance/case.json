@@ -1,0 +1,17 @@
+{
+  "args": [
+    "--asn",
+    "asn_dec.edi",
+    "--receipt",
+    "rcv_dec.edi",
+    "--po",
+    "po_dec.csv",
+    "--uom",
+    "uom_dec.csv",
+    "--today",
+    "2026-12-10",
+    "--tol-pct",
+    "0.2"
+  ],
+  "exit": 0
+}

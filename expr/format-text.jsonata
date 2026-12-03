@@ -1,0 +1,19 @@
+/* Plain text report. Input: {report, names}. Output: one string (no final newline). */
+(
+  $s := report.summary;
+  $t := function($v) { $v = null ? "" : $v };
+  $line := function($f) {
+    $f.rule & " " & $f.severity & " PO " & $t($f.po)
+      & ($f.item != "" ? " " & $f.item : "")
+      & ($f.lot != "" ? " lot " & $f.lot : "")
+      & ": " & $t($f.message)
+  };
+  $rules := $keys($s.by_rule);
+  $table := $count($rules) > 0
+    ? $append(["", $pad("Rule", 8) & $pad("Name", 30) & "Count"],
+        $rules.($pad($, 8) & $pad($lookup($$.names, $), 30) & $string($lookup($s.by_rule, $))))
+    : [];
+  $join($append($append([report.findings.$line($)], $table),
+    ["", $string($s.errors) & " ERROR, " & $string($s.warnings) & " WARN, "
+      & $string($s.info) & " INFO"]), "\n")
+)

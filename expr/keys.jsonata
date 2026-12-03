@@ -1,0 +1,48 @@
+/*
+  Key table. Input: {orders, asn, rcv, factors, params}.
+  Output: one record per (po, item) with the PO, 856 and 944 side totals.
+  A row with an unknown UoM factor is "bad": it counts as seen, but the
+  key gets no quantity on that side.
+*/
+(
+  $fac := $merge([{}, factors.{ (item & "|" & uom): factor }]);
+
+  $rows := $append($append(
+    orders.{"src": "PO", "po": po, "item": item, "lot": "", "qty": qty, "uom": uom, "due": due},
+    asn.lines.{"src": "856", "po": po, "item": item, "lot": lot, "qty": qty, "uom": uom}),
+    rcv.lines.{"src": "944", "po": po, "item": item, "lot": lot, "qty": qty, "uom": uom});
+
+  /* Quantity in base units. EA is always 1. Never guess a missing factor. */
+  $rows := [$rows.(
+    $f := uom = "EA" ? 1 : $lookup($fac, item & "|" & uom);
+    $merge([$, {"base": $exists($f) ? $round(qty * $f, 10) : null, "bad": $not($exists($f))}])
+  )];
+
+  $side := function($rs, $src) {(
+    $r := $rs[src = $src];
+    $seen := $exists($r);
+    $ok := $seen and $not($exists($r[bad]));
+    {
+      "seen": $seen,
+      "ok": $ok,
+      "qty": $ok ? $round($sum($r.base), 10) : null,
+      "lots": [$distinct($r[lot != ""].lot)],
+      "lotSums": $merge([{}, $each($merge([{}, $r[$not(bad)]{lot: $}]), function($v, $k) {
+        { $k: $round($sum($v.base), 10) }
+      })]),
+      "bad": [$r[bad].($src & " " & uom)]
+    }
+  )};
+
+  [$each($rows{po & "\u001f" & item: $}, function($rs, $k) {(
+    $o := $side($rs, "PO");
+    {
+      "po": $rs[0].po,
+      "item": $rs[0].item,
+      "o": $o,
+      "s": $side($rs, "856"),
+      "r": $side($rs, "944"),
+      "due": $o.seen ? $sort([$rs[src = "PO"].due])[0] : null
+    }
+  )})]
+)

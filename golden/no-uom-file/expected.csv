@@ -1,0 +1,2 @@
+rule,severity,po,item,lot,ordered,shipped,received,message
+MAT006,ERROR,PO-DEMO-3001,DEMO-SKU-B,,60,,,"no UoM factor for 856 CS, 944 CS; rows excluded from quantity rules"

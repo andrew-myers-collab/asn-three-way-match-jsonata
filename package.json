@@ -1,0 +1,21 @@
+{
+  "name": "asn-three-way-match-jsonata",
+  "version": "1.0.0",
+  "description": "Match X12 856 ship notices, 944 receipts and purchase orders. The rules are JSONata expressions.",
+  "license": "MIT",
+  "private": true,
+  "type": "commonjs",
+  "bin": {
+    "asnmatch": "bin/asnmatch.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "demo": "node bin/asnmatch.js demo"
+  },
+  "dependencies": {
+    "jsonata": "2.3.1"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "args": [
+    "--asn",
+    "asn_001.edi",
+    "--receipt",
+    "rcv_001.edi",
+    "--po",
+    "po.csv",
+    "--today",
+    "2026-12-10"
+  ],
+  "exit": 1
+}

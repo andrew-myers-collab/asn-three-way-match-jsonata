@@ -1,0 +1,31 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: ["20", "22"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Install
+        run: npm ci
+      - name: Tests
+        run: node --test
+      - name: Demo
+        shell: bash
+        run: |
+          # The demo exits 1 by design (it finds the planted defects). Assert exactly 1.
+          code=0
+          npm run demo || code=$?
+          test "$code" -eq 1 || { echo "expected exit code 1, got $code"; exit 1; }

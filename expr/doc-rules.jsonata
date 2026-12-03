@@ -1,0 +1,45 @@
+/*
+  Document rules MAT010, MAT011 and MAT013.
+  Input: {asn, rcv, params}. Output: an array of findings.
+*/
+(
+  $p := params;
+  $day := 86400000;
+  $asnPos := [$distinct(asn.lines.po)];
+  $rcvPos := [$distinct(rcv.po)];
+
+  $f := function($rule, $sev, $po, $msg) {{
+    "rule": $rule, "severity": $sev, "po": $po, "item": "", "lot": "",
+    "ordered": null, "shipped": null, "received": null, "message": $msg
+  }};
+
+  /* Latest ship date per PO, over every 856 that ships the PO. */
+  $pairs := [asn.($d := date; [$distinct(lines.po)].{"po": $, "date": $d})];
+  $shipDate := $merge([{}, $each($merge([{}, $pairs{po: $}]), function($v, $k) {
+    { $k: $reduce([$v.date], function($a, $b) { $a > $b ? $a : $b }) }
+  })]);
+
+  $mat010 := [$sort($keys($shipDate)[$not($ in $rcvPos)]).(
+    $sd := $lookup($shipDate, $);
+    $toMillis($p.today) > $toMillis($sd) + $p.transitDays * $day
+      ? $f("MAT010", "ERROR", $, "no 944 posted; shipped " & $sd & ", more than "
+          & $string($p.transitDays) & " transit days before " & $p.today)
+      : $f("MAT010", "INFO", $, "in transit: shipped " & $sd & ", no 944 yet")
+  )];
+
+  /* One finding per id that is in more than one document of the same kind. */
+  $dups := function($docs) {(
+    $byId := $merge([{}, $docs{id: $}]);
+    [$sort($keys($byId)).(
+      $ds := [$lookup($byId, $)];
+      $count($ds) > 1
+        ? $f("MAT011", "ERROR", $ds[0].po,
+            ($ds[0].kind = "856" ? "shipment" : "receipt") & " id " & $ & " appears in "
+              & $string($count($ds)) & " " & $ds[0].kind & " documents: " & $join($ds.file, ", "))
+    )]
+  )};
+
+  $mat013 := [$sort($rcvPos[$not($ in $asnPos)]).$f("MAT013", "WARN", $, "944 received for a PO with no 856")];
+
+  $append($append($append($mat010, $dups(asn)), $dups(rcv)), $mat013)
+)
