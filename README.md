@@ -1,5 +1,7 @@
 # asn-three-way-match-jsonata
 
+[![ci](https://github.com/andrew-myers-collab/asn-three-way-match-jsonata/actions/workflows/ci.yml/badge.svg)](https://github.com/andrew-myers-collab/asn-three-way-match-jsonata/actions/workflows/ci.yml)
+
 A supplier ship notice (X12 856), the receipt posted by the warehouse (X12 944), and the purchase order (PO) should agree on item, quantity, and lot. This tool matches the three by PO number and reports each difference with a rule ID (`MAT001` to `MAT013`). It also finds shipments that were announced but not received after the expected transit time. It is a port of the Python tool `asn-three-way-match`. The match rules and all report text are JSONata expressions. A small Node.js runner reads the files and calls the expressions.
 
 ## Quick start
