@@ -137,3 +137,7 @@ Findings sort by PO, item, lot, rule. `findings.csv` columns: `rule, severity, p
 - Read-only. The tool writes only to the `--out` folder.
 
 All data in this repository is synthetic. Names, part numbers and PO numbers are fake.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
